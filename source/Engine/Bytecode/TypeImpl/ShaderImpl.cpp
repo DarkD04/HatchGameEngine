@@ -2,7 +2,6 @@
 #include <Engine/Bytecode/StandardLibrary.h>
 #include <Engine/Bytecode/TypeImpl/InstanceImpl.h>
 #include <Engine/Bytecode/TypeImpl/ShaderImpl.h>
-#include <Engine/Bytecode/TypeImpl/StreamImpl.h>
 #include <Engine/Bytecode/TypeImpl/TypeImpl.h>
 #include <Engine/Bytecode/Value.h>
 #include <Engine/Graphics.h>
@@ -161,14 +160,6 @@ This should not be called multiple times for the same stage.
  * \param shader (string): Filename of the resource containing shader code.
  * \ns Shader
  */
-/***
- * \method AddStage
- * \desc Adds a stage to the shader program.<br/>\
-This should not be called multiple times for the same stage.
- * \param stage (<ref SHADERSTAGE_*>): The shader stage.
- * \param shader (stream): A stream containing shader code.
- * \ns Shader
- */
 VMValue ShaderImpl::VM_AddStage(int argCount, VMValue* args, Uint32 threadID) {
 	StandardLibrary::CheckArgCount(argCount, 3);
 
@@ -179,37 +170,13 @@ VMValue ShaderImpl::VM_AddStage(int argCount, VMValue* args, Uint32 threadID) {
 
 	Shader* shader = (Shader*)objShader->ShaderPtr;
 	int stage = GET_ARG(1, GetInteger);
-	Stream* stream = nullptr;
-	bool closeStream = false;
+	char* filename = GET_ARG(2, GetString);
 
 	CHECK_EXISTS(shader);
 
-	if (IS_STREAM(args[2])) {
-		ObjStream* objStream = AS_STREAM(args[2]);
-		if (!objStream || !objStream->StreamPtr) {
-			return NULL_VAL;
-		}
-
-		if (objStream->Closed) {
-			throw ScriptException("Cannot read closed stream!");
-		}
-		if (objStream->Writable) {
-			throw ScriptException("Stream is not readable!");
-		}
-
-		stream = objStream->StreamPtr;
-	}
-	else {
-		char* filename = GET_ARG(2, GetString);
-
-		stream = ResourceStream::New(filename);
-
-		if (!stream) {
-			throw ScriptException(
-				"Resource \"" + std::string(filename) + "\" does not exist!");
-		}
-
-		closeStream = true;
+	Stream* stream = ResourceStream::New(filename);
+	if (!stream) {
+		throw ScriptException("Resource \"" + std::string(filename) + "\" does not exist!");
 	}
 
 	bool success = false;
@@ -226,9 +193,7 @@ VMValue ShaderImpl::VM_AddStage(int argCount, VMValue* args, Uint32 threadID) {
 		ScriptManager::Threads[threadID].ShowErrorLocation(errorMessage.c_str());
 	}
 
-	if (closeStream) {
-		stream->Close();
-	}
+	stream->Close();
 
 	return INTEGER_VAL(success);
 }
@@ -563,13 +528,13 @@ VMValue ShaderImpl::VM_SetUniform(int argCount, VMValue* args, Uint32 threadID) 
 		count = GetArrayUniformValues(AS_ARRAY(value), &values, dataType);
 	}
 	else if (type == Shader::DATATYPE_INT) {
-		values = Memory::Malloc(sizeof(int) * count);
+		values = Memory::TrackedMalloc("ShaderImpl::VM_SetUniform.values", sizeof(int) * count);
 
 		int* valuesInt = (int*)values;
 		valuesInt[0] = AS_INTEGER(value);
 	}
 	else if (type == Shader::DATATYPE_FLOAT) {
-		values = Memory::Malloc(sizeof(float) * count);
+		values = Memory::TrackedMalloc("ShaderImpl::VM_SetUniform.values", sizeof(float) * count);
 
 		float* valuesFloat = (float*)values;
 		valuesFloat[0] = AS_DECIMAL(value);
@@ -661,7 +626,7 @@ size_t GetArrayUniformValues(ObjArray* array, void** values, Uint8 dataType) {
 		break;
 	}
 
-	*values = Memory::Malloc(totalDataSize);
+	*values = Memory::TrackedMalloc("GetArrayUniformValues.values", totalDataSize);
 	if (*values == nullptr) {
 		return 0;
 	}

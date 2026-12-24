@@ -1057,7 +1057,7 @@ VMValue Animator_StopAnimation(int argCount, VMValue* args, Uint32 threadID) {
 VMValue Animator_AnimationEnded(int argCount, VMValue* args, Uint32 threadID) {
 	CHECK_ARGCOUNT(1);
 	Animator* animator = GET_ARG(0, GetAnimator);
-	
+
 	if (!animator) {
 		return INTEGER_VAL(0);
 	}
@@ -1916,7 +1916,7 @@ VMValue Discord_GetCurrentUserAvatar(int argCount, VMValue* args, Uint32 threadI
 	}
 
 	VMThreadCallback* callbackData =
-		(VMThreadCallback*)Memory::Malloc(sizeof(VMThreadCallback));
+		(VMThreadCallback*)Memory::TrackedMalloc("Discord_GetCurrentUserAvatar.callbackData", sizeof(VMThreadCallback));
 	if (!callbackData) {
 		return NULL_VAL;
 	}
@@ -1924,7 +1924,7 @@ VMValue Discord_GetCurrentUserAvatar(int argCount, VMValue* args, Uint32 threadI
 	callbackData->Callable = callable;
 
 	DiscordIntegrationCallback* callback =
-		(DiscordIntegrationCallback*)Memory::Malloc(sizeof(DiscordIntegrationCallback));
+		(DiscordIntegrationCallback*)Memory::TrackedMalloc("Discord_GetCurrentUserAvatar.callback", sizeof(DiscordIntegrationCallback));
 	if (!callback) {
 		Memory::Free(callbackData);
 		return NULL_VAL;
@@ -2272,7 +2272,7 @@ VMValue Application_TakeScreenshot(int argCount, VMValue* args, Uint32 threadID)
 		callable = GET_ARG_OPT(1, GetCallable, NULL_VAL);
 	}
 
-	ScriptScreenshotOpData* data = (ScriptScreenshotOpData*)Memory::Malloc(sizeof(ScriptScreenshotOpData));
+	ScriptScreenshotOpData* data = (ScriptScreenshotOpData*)Memory::TrackedMalloc("Application_TakeScreenshot.data", sizeof(ScriptScreenshotOpData));
 	if (!data) {
 		return NULL_VAL;
 	}
@@ -5241,27 +5241,27 @@ VMValue Draw_TextArray(int argCount, VMValue* args, Uint32 threadID) {
 		ObjArray* charOffsetsX = GET_ARG_OPT(9, GetArray, nullptr);
 		ObjArray* charOffsetsY = GET_ARG_OPT(10, GetArray, nullptr);
 		int paletteID = GET_ARG_OPT(11, GetInteger, 0);
-		
+
 		CHECK_PALETTE_INDEX(paletteID);
-		
+
 		if (sprite && string && string->Values->size() > 0 && animation >= 0 &&
 			animation < (int)sprite->Animations.size()) {
 			Animation& anim = sprite->Animations[animation];
 			int length = (int)string->Values->size();
-			
+
 			startFrame = (int)Math::Clamp(startFrame, 0, length - 1);
-			
+
 			if (endFrame <= 0 || endFrame > length) {
 				endFrame = length;
 			}
-			
+
 			bool useCharOffsets = charOffsetsX && charOffsetsY &&
 				charOffsetsX->Values->size() >= (size_t)(endFrame - startFrame) &&
 				charOffsetsY->Values->size() >= (size_t)(endFrame - startFrame);
-			
+
 			x = std::floor(x);
 			y = std::floor(y);
-			
+
 			switch (align) {
 				case ALIGN_LEFT: {
 					int charOffsetIndex = 0;
@@ -5275,7 +5275,7 @@ VMValue Draw_TextArray(int argCount, VMValue* args, Uint32 threadID) {
 					}
 					break;
 				}
-				
+
 				case ALIGN_CENTER: {
 					--endFrame;
 					int charOffsetIndex = endFrame;
@@ -5290,7 +5290,7 @@ VMValue Draw_TextArray(int argCount, VMValue* args, Uint32 threadID) {
 					}
 					break;
 				}
-				
+
 				case ALIGN_RIGHT: {
 					int totalWidth = 0;
 					for (int pos = startFrame; pos < endFrame; ++pos) {
@@ -5303,7 +5303,7 @@ VMValue Draw_TextArray(int argCount, VMValue* args, Uint32 threadID) {
 						}
 					}
 					x -= totalWidth;
-					
+
 					int charOffsetIndex = 0;
 					for (; startFrame < endFrame; ++startFrame) {
 						TEXTARRAY_GET_CHAR(startFrame);
@@ -5317,7 +5317,7 @@ VMValue Draw_TextArray(int argCount, VMValue* args, Uint32 threadID) {
 				}
 			}
 		}
-		
+
 		ScriptManager::Unlock();
 		return NULL_VAL;
 	}
@@ -5360,13 +5360,13 @@ VMValue Draw_SetBlendColor(int argCount, VMValue* args, Uint32 threadID) {
  */
 VMValue Draw_SetBlendEquation(int argCount, VMValue* args, Uint32 threadID) {
 	CHECK_ARGCOUNT(1);
-	
+
 	int equ = GET_ARG(0, GetInteger);
 	if (equ < 0 || equ > BlendEquation_MAX) {
 		OUT_OF_RANGE_ERROR("Blend mode equation", equ, 0, BlendEquation_MAX);
 		return NULL_VAL;
 	}
-	
+
 	Graphics::SetBlendEquation(equ);
 	return NULL_VAL;
 }
@@ -7800,7 +7800,7 @@ VMValue File_ReadAllText(int argCount, VMValue* args, Uint32 threadID) {
 
 	if (ScriptManager::Lock()) {
 		size_t size = stream->Length();
-		char* text = (char*)Memory::Malloc(size + 1);
+		char* text = (char*)Memory::TrackedMalloc("File_ReadAllText.text", size + 1);
 		if (!text) {
 			ScriptManager::Unlock();
 			return NULL_VAL;
@@ -13056,7 +13056,7 @@ VMValue Resources_ReadAllText(int argCount, VMValue* args, Uint32 threadID) {
 
 	if (ScriptManager::Lock()) {
 		size_t size = stream->Length();
-		char* text = (char*)Memory::Malloc(size + 1);
+		char* text = (char*)Memory::TrackedMalloc("Resources_ReadAllText.text", size + 1);
 		if (!text) {
 			ScriptManager::Unlock();
 			return NULL_VAL;
@@ -13164,7 +13164,7 @@ VMValue Scene_Change(int argCount, VMValue* args, Uint32 threadID) {
  * \desc Searches for a scene by its file path and sets it as the current scene.<br/>\
 This does not load the scene. You must call <ref Scene.Load>.
  * \param scene (string): The file path of the scene to change.
- * \paramOpt filter (integer): Filter to match 
+ * \paramOpt filter (integer): Filter to match
  * \ns Scene
  */
 VMValue Scene_ChangeFromPath(int argCount, VMValue* args, Uint32 threadID) {
@@ -15329,7 +15329,12 @@ VMValue Scene_SetLayerSetParallaxLinesBegin(int argCount, VMValue* args, Uint32 
 		Memory::Free(BufferedScrollLines);
 	}
 	TileLayer* layer = (TileLayer*)Scene::Layers[index];
-	BufferedScrollLinesMax = layer->HeightData * Scene::TileHeight;
+	if (layer->WidthData > layer->HeightData) {
+		BufferedScrollLinesMax = layer->WidthData * Scene::TileWidth;
+	}
+	else {
+		BufferedScrollLinesMax = layer->HeightData * Scene::TileHeight;
+	}
 	BufferedScrollLines = (Uint8*)Memory::Malloc(BufferedScrollLinesMax);
 	BufferedScrollSetupLayer = index;
 	BufferedScrollInfos.clear();
@@ -15409,7 +15414,8 @@ VMValue Scene_SetLayerSetParallaxLinesEnd(int argCount, VMValue* args, Uint32 th
 
 	layer->ScrollInfoCount = (int)BufferedScrollInfos.size();
 	layer->ScrollInfos =
-		(ScrollingInfo*)Memory::Malloc(layer->ScrollInfoCount * sizeof(ScrollingInfo));
+		(ScrollingInfo*)Memory::TrackedMalloc("Scene_SetLayerSetParallaxLinesEnd.layer.ScrollInfos",
+		layer->ScrollInfoCount * sizeof(ScrollingInfo));
 	for (int g = 0; g < layer->ScrollInfoCount; g++) {
 		layer->ScrollInfos[g].RelativeParallax = BufferedScrollInfos[g].relative;
 		layer->ScrollInfos[g].ConstantParallax = BufferedScrollInfos[g].constant;
@@ -15417,13 +15423,8 @@ VMValue Scene_SetLayerSetParallaxLinesEnd(int argCount, VMValue* args, Uint32 th
 		layer->ScrollInfos[g].Offset = 0.0f;
 	}
 
-	int indicesLength = layer->HeightData * Scene::TileHeight;
-	if (layer->WidthData > layer->HeightData) {
-		indicesLength = layer->WidthData * Scene::TileWidth;
-	}
-
 	layer->UsingScrollIndexes = true;
-	layer->ScrollIndexes = (Uint8*)Memory::Calloc(indicesLength, sizeof(Uint8));
+	layer->ScrollIndexes = (Uint8*)Memory::TrackedCalloc("SceneLayer.ScrollIndexes", BufferedScrollLinesMax, sizeof(Uint8));
 	memcpy(layer->ScrollIndexes, BufferedScrollLines, BufferedScrollLinesMax);
 
 	// Cleanup
@@ -19061,24 +19062,15 @@ VMValue Texture_Create(int argCount, VMValue* args, Uint32 threadID) {
 VMValue Texture_Copy(int argCount, VMValue* args, Uint32 threadID) {
 	CHECK_ARGCOUNT(2);
 
+	// Validate that the arguments are the expected types, then call VM_CopyPixels.
 	ObjTexture* textureA = GET_ARG(0, GetTexture);
 	Texture* textureB = GET_ARG(1, GetDrawable);
 
-	if (!textureA) {
-		THROW_ERROR("Texture is no longer valid!");
+	if (!textureA || !textureB) {
 		return NULL_VAL;
 	}
 
-	if (!textureB) {
-		return NULL_VAL;
-	}
-
-	Texture* destTexture = (Texture*)TextureImpl::GetTexture(textureA);
-	if (destTexture) {
-		Graphics::CopyTexturePixels(destTexture, 0, 0, textureB, 0, 0, textureB->Width, textureB->Height);
-	}
-
-	return NULL_VAL;
+	return TextureImpl::VM_CopyPixels(2, args, threadID);
 }
 // #endregion
 
