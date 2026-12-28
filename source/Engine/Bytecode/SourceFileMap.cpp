@@ -280,6 +280,8 @@ bool SourceFileMap::CheckForUpdate() {
 					didCompile = compiler->Compile(scriptFilename, source, memStream);
 				}
 				catch (const CompilerErrorException& error) {
+					compiler->ShowWarnings();
+
 					HandleCompileError(error.what());
 				}
 
@@ -426,6 +428,7 @@ void SourceFileMap::Dispose() {
 	}
 
 	SourceFileMap::Initialized = false;
+	SourceFileMap::Loaded = false;
 	SourceFileMap::Checksums = NULL;
 	SourceFileMap::ClassMap = NULL;
 }

@@ -4416,7 +4416,8 @@ VMValue Draw_Layer(int argCount, VMValue* args, Uint32 threadID) {
 	int current_view = Scene::ViewCurrent; \
 	Scene::RenderView(view_index, false); \
 	Scene::SetView(current_view); \
-	Graphics::PopState()
+	Graphics::PopState(); \
+	Scene::SetupViewProjection(&Scene::Views[current_view])
 VMValue Draw_View(int argCount, VMValue* args, Uint32 threadID) {
 	CHECK_ARGCOUNT(3);
 
@@ -6343,7 +6344,7 @@ VMValue Draw_ResetTextureTarget(int argCount, VMValue* args, Uint32 threadID) {
 		Graphics::SetRenderTarget(!Graphics::CurrentView->UseDrawTarget
 				? NULL
 				: Graphics::CurrentView->DrawTarget);
-		Graphics::UpdateProjectionMatrix();
+		Scene::SetupViewProjection(Graphics::CurrentView);
 	}
 	return NULL_VAL;
 }
@@ -21642,7 +21643,7 @@ They require the Game SDK library to be present.
 		CONST_AXIS(TRIGGERRIGHT, TriggerRight);
 	}
 #undef CONST_AXIS
-#define CONST_CONTROLLER(type) DEF_CONST_INT("Axis_" #type, (int)ControllerType::type)
+#define CONST_CONTROLLER(type) DEF_CONST_INT("Controller_" #type, (int)ControllerType::type)
 	{
 		/***
         * \enum Controller_Xbox360
@@ -22012,7 +22013,7 @@ Draw provides functions to draw images, sprites, and textures; as well as primit
 	*/
 	DEF_CONST_INT("TEXTUREFORMAT_ARGB8888", TextureFormat_ARGB8888);
 	/***
-	* \enum TEXTUREFORMAT_RGA888
+	* \enum TEXTUREFORMAT_RGB888
 	* \desc RGB888 texture format.
 	*/
 	DEF_CONST_INT("TEXTUREFORMAT_RGB888", TextureFormat_RGB888);
@@ -23985,6 +23986,42 @@ Some layer-related functions can only be used with layers of type <ref LAYERTYPE
     * \desc Whether Debug Mode has been turned on in the current scene.
     */
 	DEF_LINK_INT("Scene_DebugMode", &Scene::DebugMode);
+	/***
+    * \global Scene_CollisionMinimumDistance
+    * \type decimal
+    * \desc Minimum distance a sensor must move before it's allowed to snap past its previous position. (Default: 14.0)
+    */
+	DEF_LINK_DECIMAL("Scene_CollisionMinimumDistance", &Scene::CollisionMinimumDistance);
+	/***
+    * \global Scene_LowCollisionTolerance
+    * \type integer
+    * \desc Collision tolerance when moving slowly on flat ground. (Default: 8)
+    */
+	DEF_LINK_INT("Scene_LowCollisionTolerance", &Scene::LowCollisionTolerance);
+	/***
+    * \global Scene_HighCollisionTolerance
+    * \type integer
+    * \desc Collision tolerance when moving quickly or not on flat ground. (Default: 15)
+    */
+	DEF_LINK_INT("Scene_HighCollisionTolerance", &Scene::HighCollisionTolerance);
+	/***
+    * \global Scene_FloorAngleTolerance
+    * \type integer
+    * \desc Maximum angle difference allowed when staying on floors. (Default: 0x20)
+    */
+	DEF_LINK_INT("Scene_FloorAngleTolerance", &Scene::FloorAngleTolerance);
+	/***
+    * \global Scene_WallAngleTolerance
+    * \type integer
+    * \desc Maximum angle difference allowed when staying on walls. (Default: 0x20)
+    */
+	DEF_LINK_INT("Scene_WallAngleTolerance", &Scene::WallAngleTolerance);
+	/***
+    * \global Scene_RoofAngleTolerance
+    * \type integer
+    * \desc Maximum angle difference allowed when staying on roofs. (Default: 0x20)
+    */
+	DEF_LINK_INT("Scene_RoofAngleTolerance", &Scene::RoofAngleTolerance);
 	/***
     * \constant MAX_SCENE_VIEWS
     * \type integer

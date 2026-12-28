@@ -6,8 +6,12 @@
 
 class Compiler {
 private:
+	int DoBranchPrediction(int codeLocation);
 	void WarnVariablesUnusedUnset();
+	Local* GetShadowedLocalVariable(Token* name, int start);
+	Local* GetShadowedModuleVariable(Token* name, int start);
 	void WriteBytecode(Stream* stream, const char* filename);
+	Compiler* Enclosing = nullptr;
 
 public:
 	static Parser parser;
@@ -25,6 +29,8 @@ public:
 	int Type = FUNCTIONTYPE_TOPLEVEL;
 	bool InREPL = false;
 	bool EmitNullOnReturn = true;
+	int ReturnedAt = -1;
+	int DoNotEmit = 0;
 	string ClassName;
 	Local Locals[0x100];
 	vector<Local> AllLocals;
@@ -36,6 +42,7 @@ public:
 	vector<Uint32> ClassExtendedList;
 	vector<Local>* UnusedVariables = nullptr;
 	vector<Local>* UnsetVariables = nullptr;
+	std::vector<CompilerWarning>* Warnings = nullptr;
 
 	Token MakeToken(int type);
 	Token MakeTokenRaw(int type, const char* message);
@@ -72,9 +79,8 @@ public:
 	void ErrorAt(Token* token, const char* message, bool fatal);
 	void Error(const char* message);
 	void ErrorAtCurrent(const char* message);
-	void Warning(const char* message);
-	void WarningAt(Token* token, const char* message);
-	void WarningInFunction(const char* format, ...);
+	void WarningAt(Token& token, const char* message, bool showToken = true);
+	void WarningInFunction(Token* location, bool showLocation, const char* format, ...);
 	int ParseVariable(const char* errorMessage, bool constant);
 	bool IdentifiersEqual(Token* a, Token* b);
 	void MarkInitialized();
@@ -84,7 +90,7 @@ public:
 	int ParseModuleVariable(const char* errorMessage, bool constant);
 	void DefineModuleVariable(int local);
 	int DeclareModuleVariable(Token* name, bool constant);
-	void EmitSetOperation(Uint8 setOp, int arg, Token name);
+	void EmitSetOperation(Uint8 setOp, int arg);
 	void EmitGetOperation(Uint8 getOp, int arg, Token name);
 	void EmitAssignmentToken(Token assignmentToken);
 	void EmitCopy(Uint8 count);
@@ -93,8 +99,10 @@ public:
 	void EmitCall(Token name, int argCount, bool isSuper);
 	void EmitCallOpcode(int argCount, bool isSuper);
 	void EmitDirectOrIndirectLoad();
-	bool MakeIndirectPropertyChainDirect(Chunk* chunk, Uint8* op, int index);
+	bool MakeIndirectLoadsDirect();
+	bool MakeIndirectAccessChainDirect(Chunk* chunk, Uint8* op, int index);
 	Uint8 IndirectLoadOpcodeToDirect(Uint8 op);
+	Uint8* GetExpressionStart(Chunk* chunk, int& index);
 	ExprContext NamedVariable(Token name, Local& local, ExprContext context);
 	void ScopeBegin();
 	void ScopeEnd();
@@ -183,7 +191,10 @@ public:
 	Uint32 GetHash(Token token);
 	Chunk* CurrentChunk();
 	int CodePointer();
+	void SetCodePointer(int codePointer);
+	void EraseBreakpointsAfterOffset(Uint32 codePointer, std::vector<Uint32>* list);
 	Uint8* GetLastOpcodePtr(Chunk* chunk, int index);
+	bool HasJumpToEnd(Chunk* chunk);
 	void EmitByte(Uint8 byte);
 	void EmitBytes(Uint8 byte1, Uint8 byte2);
 	void EmitUint16(Uint16 value);
@@ -204,7 +215,7 @@ public:
 	void EmitStringHash(Token token);
 	void EmitReturn();
 	void StartBreakJumpList();
-	void EndBreakJumpList();
+	void EndBreakJumpList(bool patchJumps = true);
 	void StartContinueJumpList();
 	void EndContinueJumpList();
 	void StartSwitchJumpList();
@@ -221,6 +232,7 @@ public:
 	int CheckPrefixOptimize(int preCount, int preConstant, ParseFn fn);
 	void AddBreakpoint(Token token);
 	void AddBreakpointsToChunk(Chunk* chunk);
+	void RebuildConstantsList();
 	static void Init();
 	static void GetStandardConstants();
 	static void PrepareCompiling();
@@ -228,6 +240,7 @@ public:
 	void Initialize();
 	void SetupLocals();
 	bool Compile(const char* filename, const char* source, Stream* output);
+	void ShowWarnings();
 	void Cleanup();
 	static void DeleteFunctions();
 	void Finish();
