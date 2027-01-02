@@ -453,6 +453,9 @@
     <ClCompile Include="..\source\Engine\Scene\TileLayer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\source\Engine\Types\PropertyMap.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\source\engine\audio\AudioChannel.h">
@@ -561,6 +564,9 @@
       <Filter>Source Files\External Libs</Filter>
     </ClInclude>
     <ClInclude Include="..\source\Libraries\spng.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\source\Engine\Types\PropertyMap.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

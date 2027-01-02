@@ -74,6 +74,7 @@
       <WarningLevel>Level3</WarningLevel>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -83,6 +84,7 @@
       <WarningLevel>Level3</WarningLevel>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -92,6 +94,7 @@
       <WarningLevel>Level3</WarningLevel>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -101,6 +104,7 @@
       <WarningLevel>Level3</WarningLevel>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -166,7 +170,12 @@
     <ClCompile Include="..\source\Libraries\hsl\source\HSL\Serializer.cpp" />
     <ClCompile Include="..\source\Libraries\hsl\source\HSL\StandardLibrary\File.cpp" />
     <ClCompile Include="..\source\Libraries\hsl\source\HSL\StandardLibrary\Number.cpp" />
-    <ClCompile Include="..\source\Libraries\hsl\source\HSL\StandardLibrary\Serializer.cpp" />
+    <ClCompile Include="..\source\Libraries\hsl\source\HSL\StandardLibrary\Serializer.cpp">
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)HSL_Serializer.obj</ObjectFileName>
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)HSL_Serializer.obj</ObjectFileName>
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)HSL_Serializer.obj</ObjectFileName>
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)HSL_Serializer.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\source\Libraries\hsl\source\HSL\StandardLibrary\StandardLibrary.cpp" />
     <ClCompile Include="..\source\Libraries\hsl\source\HSL\TypeImpl\ArrayImpl.cpp" />
     <ClCompile Include="..\source\Libraries\hsl\source\HSL\TypeImpl\FunctionImpl.cpp" />
